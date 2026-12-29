@@ -23,7 +23,7 @@ Each component record identifies a stable `id`, a semantic `version`, and one or
 
 ## Current implementation status
 
-The private app branch contains a schema-2 parser and signature-metadata parsing. Cryptographic Ed25519 verification, production canonicalization, the universal transactional installer, and installed-version tracking are not yet complete. Therefore, this repository intentionally contains no production catalog.
+The Android app branch verifies Ed25519 signatures against the pinned key, parses schema-2 catalogs, tracks per-component versions and managed-file hashes, and installs only allowlisted Unlimiter-data and texture-overlay files transactionally. The currently published catalog is signed but empty; no component payloads are released yet.
 
 ## Canonical signing payload
 
