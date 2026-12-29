@@ -53,11 +53,14 @@ jobs:
           import hashlib, json, os, pathlib, re
           path = pathlib.Path("catalog/catalog.json")
           catalog = json.loads(path.read_text(encoding="utf-8"))
+          version_re = re.compile(r"[0-9]+(\\.[0-9]+){0,3}")
           if catalog.get("schema") != 2:
               raise SystemExit("Unsupported catalog schema.")
+          if not isinstance(catalog.get("catalogVersion"), str) or not version_re.fullmatch(os.environ["CATALOG_VERSION"]):
+              raise SystemExit("Invalid catalog version.")
           rows = catalog.get("components")
-          if not isinstance(rows, list) or not rows:
-              raise SystemExit("Refusing to publish: catalog has no component payloads.")
+          if not isinstance(rows, list) or not rows or len(rows) > 128:
+              raise SystemExit("Refusing to publish: catalog must contain 1..128 components.")
           allowed = {
               "unlimiter.data": "game-overlay/mods/scripts/UnlimiterData",
               "assets.textures": "game-overlay/mods/textures",
@@ -66,6 +69,15 @@ jobs:
           seen_ids, seen_assets = set(), set()
           for component in rows:
               cid = component.get("id")
+              if not isinstance(cid, str) or not re.fullmatch(r"[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+", cid):
+                  raise SystemExit(f"Invalid component ID: {cid}")
+              if not version_re.fullmatch(str(component.get("version", ""))):
+                  raise SystemExit(f"Invalid component version for {cid}")
+              min_host = component.get("minHostVersion", "0")
+              if not isinstance(min_host, str) or not version_re.fullmatch(min_host):
+                  raise SystemExit(f"Invalid minimum host version for {cid}")
+              if not isinstance(component.get("name"), str) or not component["name"].strip() or len(component["name"]) > 256:
+                  raise SystemExit(f"Invalid component name for {cid}")
               if cid in seen_ids:
                   raise SystemExit(f"Duplicate component ID: {cid}")
               seen_ids.add(cid)
@@ -74,8 +86,10 @@ jobs:
               if component.get("target") != allowed[cid]:
                   raise SystemExit(f"Invalid target for {cid}")
               files = component.get("files")
-              if not isinstance(files, list) or not files:
-                  raise SystemExit(f"No payload files for {cid}")
+              if not isinstance(files, list) or not files or len(files) > 256:
+                  raise SystemExit(f"Invalid payload count for {cid}")
+              component_total = 0
+              seen_paths = set()
               for item in files:
                   name = item.get("asset", "")
                   rel = item.get("path", "")
