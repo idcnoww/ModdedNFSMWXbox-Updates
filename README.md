@@ -13,7 +13,8 @@ The Android app branch now verifies the Ed25519-signed catalog, validates payloa
 ## Planned layout
 
 - `catalog/` — signed catalog and schema documentation.
-- `packages/` — versioned data-only component packages.
+- GitHub Releases — immutable, versioned data-only payload assets referenced by the signed catalog.
+- `packages/` — reserved for future package metadata; the app does not fetch payloads from this directory.
 - `docs/` — publishing and format documentation.
 
 A signed schema-2 catalog is published at `catalog/catalog.json`. It is intentionally empty; no component packages have been released yet.
