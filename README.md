@@ -16,4 +16,4 @@ The Update Center integration is still under development. Do not treat this repo
 - `packages/` — versioned data-only component packages.
 - `docs/` — publishing and format documentation.
 
-No production catalog or packages are published yet.
+A signed schema-2 catalog is published at `catalog/catalog.json`. It is intentionally empty; no component packages have been released yet.
