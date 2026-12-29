@@ -1,6 +1,6 @@
 # ModdedNFSMWXbox Updates
 
-Public distribution repository for data-only updates consumed by the ModdedNFSMWXbox Android app.
+Public distribution repository for launcher APK releases and signed data-only updates consumed by the ModdedNFSMWXbox Android app.
 
 ## Scope
 
@@ -19,3 +19,7 @@ The Android app on `main` verifies the Ed25519-signed catalog, validates payload
 
 A signed schema-2 catalog is published at `catalog/catalog.json`. It is intentionally empty; no component packages have been released yet.
 \n\nSee [docs/PUBLISHING.md](docs/PUBLISHING.md) for the exact payload layout and manual release procedure.\n
+
+## Launcher APK channel
+
+The private `idcnoww/ModdedNFSMWXbox` Build workflow can publish sideloadable launcher APKs here using immutable `launcher-v*` release tags. The Android app checks only these launcher releases for APK updates. Enable publishing by configuring `UPDATES_REPO_TOKEN` in the private repository's Actions secrets; without it, builds remain available only as workflow artifacts. See [docs/PUBLISHING.md](docs/PUBLISHING.md).
