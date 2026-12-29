@@ -13,7 +13,7 @@ The app pins the Ed25519 public key with key ID `xuen-update-2026`. The matching
    ```sh
    python tools/sign_catalog.py catalog/catalog.json \
      --key /path/to/xuen-update-private.pem \
-     --public-key /path/to/xuen-update-public.pem
+     --public-key keys/xuen-update-public.pem
    ```
 
    The helper removes the signature block from the signing payload, sorts object keys, preserves array order, emits compact UTF-8 JSON, signs with OpenSSL, and writes the Base64 signature into the catalog.
