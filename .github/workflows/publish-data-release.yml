@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           test -n "$UPDATE_SIGNING_PRIVATE_KEY"
           [[ "$CATALOG_VERSION" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]]
-          [[ "$RELEASE_TAG" =~ ^[A-Za-z0-9._-]{1,80}$ ]]
+          [[ "$RELEASE_TAG" =~ ^data-v[0-9]+(\.[0-9]+){0,3}$ ]]
 
           umask 077
           printf '%s\n' "$UPDATE_SIGNING_PRIVATE_KEY" > "$RUNNER_TEMP/update-private.pem"
