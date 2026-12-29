@@ -1,6 +1,6 @@
-# Update catalog format (draft)
+# Update catalog format
 
-The catalog is a UTF-8 JSON document. This document is a design contract, not a production-ready catalog.
+The catalog is a UTF-8 JSON document. Schema 2 is implemented by the Android Update Center. Only the fixed data destinations listed below are currently installable.
 
 ## Required top-level fields
 
