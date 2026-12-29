@@ -24,3 +24,21 @@ Each component record identifies a stable `id`, a semantic `version`, and one or
 ## Current implementation status
 
 The private app branch contains a schema-2 parser and signature-metadata parsing. Cryptographic Ed25519 verification, production canonicalization, the universal transactional installer, and installed-version tracking are not yet complete. Therefore, this repository intentionally contains no production catalog.
+
+## Canonical signing payload
+
+The Ed25519 signature covers the UTF-8 JSON object with the top-level `signature` property removed. Canonical serialization rules:
+
+1. Sort object keys lexicographically by Unicode code point.
+2. Preserve array order.
+3. Emit no insignificant whitespace.
+4. Encode strings as JSON strings; emit booleans and null as JSON literals.
+5. Emit integer values in base-10 notation.
+
+The app pins key ID `xuen-update-2026` and the following raw Ed25519 public key:
+
+```
+W4uMVprN8qRg71LOESeVzQVJcdTcUDwsv/WUTPE7wIU=
+```
+
+The corresponding private key is not stored in either repository. Keep it offline and do not commit or upload it. A new signing key requires a planned app update that pins the new public key before switching catalog signatures.
