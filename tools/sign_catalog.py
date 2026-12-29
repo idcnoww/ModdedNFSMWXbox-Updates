@@ -9,8 +9,20 @@ import tempfile
 from pathlib import Path
 
 
+def reject_float_values(value):
+    if isinstance(value, float):
+        raise ValueError("Catalog numeric values must be integers.")
+    if isinstance(value, dict):
+        for child in value.values():
+            reject_float_values(child)
+    elif isinstance(value, list):
+        for child in value:
+            reject_float_values(child)
+
+
 def canonical_payload(document):
     unsigned = dict(document)
+    reject_float_values(unsigned)
     unsigned.pop("signature", None)
     encoded = json.dumps(
         unsigned,
