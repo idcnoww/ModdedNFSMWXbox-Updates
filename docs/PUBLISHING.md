@@ -13,7 +13,7 @@ Publishing is intentionally manual. Do not add automatic `push`, `pull_request`,
 
 ## Release
 
-Publish immutable, versioned package files under `packages/`, then publish the signed catalog under `catalog/` only after all checks pass. Never publish a catalog that advertises an unsupported component.
+Publish immutable, versioned payloads as assets on a GitHub Release. The app resolves each catalog `asset` name from the latest release, so retain the complete set of assets referenced by the current catalog on every new latest release. Then publish the signed catalog under `catalog/` only after all checks pass. Never publish a catalog that advertises an unsupported component.
 
 ## Current status
 
