@@ -17,4 +17,4 @@ Publish immutable, versioned package files under `packages/`, then publish the s
 
 ## Current status
 
-No production signing key, signed catalog, or component packages have been published. The repository is documentation-only at this stage.
+The app pins the `xuen-update-2026` Ed25519 public key and a signed empty catalog is published. No component packages have been released yet.
