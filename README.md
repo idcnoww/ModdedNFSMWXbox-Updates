@@ -8,7 +8,7 @@ This repository is intended for versioned, non-executable data payloads and a si
 
 ## Current status
 
-The Android app branch now verifies the Ed25519-signed catalog, validates payload hashes, and installs only allowlisted data components transactionally. This repository currently publishes a signed empty catalog; it does not yet publish component packages.
+The Android app on `main` verifies the Ed25519-signed catalog, validates payload hashes, and installs only allowlisted data components transactionally. This repository currently publishes a signed empty catalog; it does not yet publish component packages. A manual workflow is available to validate raw payloads, publish a GitHub Release, and then publish the signed catalog.
 
 ## Planned layout
 
@@ -18,3 +18,4 @@ The Android app branch now verifies the Ed25519-signed catalog, validates payloa
 - `docs/` — publishing and format documentation.
 
 A signed schema-2 catalog is published at `catalog/catalog.json`. It is intentionally empty; no component packages have been released yet.
+\n\nSee [docs/PUBLISHING.md](docs/PUBLISHING.md) for the exact payload layout and manual release procedure.\n
