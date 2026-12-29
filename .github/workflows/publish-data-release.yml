@@ -71,7 +71,7 @@ jobs:
               cid = component.get("id")
               if not isinstance(cid, str) or not re.fullmatch(r"[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+", cid):
                   raise SystemExit(f"Invalid component ID: {cid}")
-              if not version_re.fullmatch(str(component.get("version", ""))):
+              if not isinstance(component.get("version"), str) or not version_re.fullmatch(component["version"]):
                   raise SystemExit(f"Invalid component version for {cid}")
               min_host = component.get("minHostVersion", "0")
               if not isinstance(min_host, str) or not version_re.fullmatch(min_host):
