@@ -1,0 +1,99 @@
+name: Sign Update Catalog
+
+on:
+  workflow_dispatch:
+    inputs:
+      catalog_version:
+        description: "Catalog version to publish"
+        required: true
+        default: "2026.29.12"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate key and sign catalog
+        env:
+          UPDATE_SIGNING_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_PRIVATE_KEY }}
+          CATALOG_VERSION: ${{ inputs.catalog_version }}
+          EXPECTED_PUBLIC_KEY_B64: "W4uMVprN8qRg71LOESeVzQVJcdTcUDwsv/WUTPE7wIU="
+        run: |
+          set -euo pipefail
+          test -n "$UPDATE_SIGNING_PRIVATE_KEY"
+          if ! [[ "$CATALOG_VERSION" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]]; then
+            echo "::error::Invalid catalog version"
+            exit 1
+          fi
+
+          umask 077
+          printf '%s\n' "$UPDATE_SIGNING_PRIVATE_KEY" > "$RUNNER_TEMP/update-private.pem"
+          openssl pkey -in "$RUNNER_TEMP/update-private.pem" -pubout -outform DER -out "$RUNNER_TEMP/public.der"
+          tail -c 32 "$RUNNER_TEMP/public.der" | base64 -w0 > "$RUNNER_TEMP/derived-public.b64"
+          DERIVED="$(cat "$RUNNER_TEMP/derived-public.b64")"
+          if [ "$DERIVED" != "$EXPECTED_PUBLIC_KEY_B64" ]; then
+            echo "::error::Private key does not match the public key pinned in the app. Catalog was not changed."
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          import json, os
+          path = "catalog/catalog.json"
+          with open(path, "r", encoding="utf-8") as f:
+              catalog = json.load(f)
+          catalog["catalogVersion"] = os.environ["CATALOG_VERSION"]
+          catalog["signature"] = {
+              "algorithm": "Ed25519",
+              "keyId": "xuen-update-2026",
+              "value": ""
+          }
+          unsigned = {k: v for k, v in catalog.items() if k != "signature"}
+          def canonical(value):
+              if isinstance(value, dict):
+                  return "{" + ",".join(
+                      json.dumps(k, ensure_ascii=False, separators=(",", ":")) + ":" + canonical(value[k])
+                      for k in sorted(value)
+                  ) + "}"
+              if isinstance(value, list):
+                  return "[" + ",".join(canonical(v) for v in value) + "]"
+              return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+          payload = canonical(unsigned).encode("utf-8")
+          with open(os.path.join(os.environ["RUNNER_TEMP"], "catalog-unsigned.json"), "wb") as f:
+              f.write(payload)
+          with open(os.path.join(os.environ["RUNNER_TEMP"], "catalog-working.json"), "w", encoding="utf-8") as f:
+              json.dump(catalog, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          PY
+
+          openssl pkeyutl -sign -rawin -inkey "$RUNNER_TEMP/update-private.pem" \
+            -in "$RUNNER_TEMP/catalog-unsigned.json" -out "$RUNNER_TEMP/catalog-signature.bin"
+          SIGNATURE="$(base64 -w0 "$RUNNER_TEMP/catalog-signature.bin")"
+
+          python3 - <<'PY'
+          import json, os
+          path = os.path.join(os.environ["RUNNER_TEMP"], "catalog-working.json")
+          with open(path, "r", encoding="utf-8") as f:
+              catalog = json.load(f)
+          catalog["signature"]["value"] = os.environ["SIGNATURE"]
+          with open("catalog/catalog.json", "w", encoding="utf-8") as f:
+              json.dump(catalog, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          PY
+        env:
+          SIGNATURE: ${{ env.SIGNATURE }}
+
+      - name: Commit signed catalog
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/catalog.json
+          git diff --cached --quiet && { echo "Catalog already up to date."; exit 0; }
+          git commit -m "chore: sign catalog version ${{ inputs.catalog_version }}"
+          git push
