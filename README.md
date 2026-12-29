@@ -8,7 +8,7 @@ This repository is intended for versioned, non-executable data payloads and a si
 
 ## Current status
 
-The Update Center integration is still under development. Do not treat this repository as a production update source until the app verifies the catalog's Ed25519 signature, validates payload hashes, and installs components transactionally.
+The Android app branch now verifies the Ed25519-signed catalog, validates payload hashes, and installs only allowlisted data components transactionally. This repository currently publishes a signed empty catalog; it does not yet publish component packages.
 
 ## Planned layout
 
