@@ -101,7 +101,7 @@ jobs:
                   actual_hash = hashlib.sha256(data).hexdigest()
                   if actual_hash != expected_hash:
                       raise SystemExit(f"SHA-256 mismatch for {name}")
-                  assets.append({"name": name, "path": str(source), "size": len(data)})
+                  assets.append({"name": name, "path": str(source), "size": len(data), "sha256": actual_hash})
           catalog["catalogVersion"] = os.environ["CATALOG_VERSION"]
           catalog["signature"] = {
               "algorithm": "Ed25519",
@@ -155,13 +155,27 @@ jobs:
           )
           if gh release view "$RELEASE_TAG" --json assets > "$RUNNER_TEMP/existing-release.json" 2>/dev/null; then
             python3 - <<'PY'
-          import json, os, sys
+          import json, os
           expected = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "release-assets.json"), encoding="utf-8"))
           existing = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "existing-release.json"), encoding="utf-8"))
           actual = {x["name"]: x["size"] for x in existing.get("assets", [])}
           wanted = {x["name"]: x["size"] for x in expected}
           if actual != wanted:
               raise SystemExit("Existing release is immutable and its asset set does not match this catalog.")
+          PY
+            mkdir -p "$RUNNER_TEMP/existing-assets"
+            gh release download "$RELEASE_TAG" --dir "$RUNNER_TEMP/existing-assets"
+            python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          expected = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "release-assets.json"), encoding="utf-8"))
+          root = pathlib.Path(os.environ["RUNNER_TEMP"], "existing-assets")
+          for item in expected:
+              path = root / item["name"]
+              if not path.is_file() or path.stat().st_size != item["size"]:
+                  raise SystemExit(f"Existing release asset missing or wrong-sized: {item['name']}")
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              if digest != item["sha256"]:
+                  raise SystemExit(f"Existing release asset hash mismatch: {item['name']}")
           PY
           else
             gh release create "$RELEASE_TAG" "${ASSET_PATHS[@]}" \
