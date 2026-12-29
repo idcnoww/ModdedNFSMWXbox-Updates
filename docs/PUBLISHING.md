@@ -47,3 +47,13 @@ The workflow is manual-only (`workflow_dispatch`). It does not build or replace 
 - The workflow publishes raw files, not archives.
 - Never include executable code, DEX/JAR files, APKs, native libraries, credentials, proprietary tools, or copyrighted game assets without distribution rights.
 - A data update cannot replace native C++ code in `libmain.so`. Native Unlimiter changes still require a native build until a separately loadable module ABI is implemented and validated on device.
+
+## Launcher APK releases
+
+The private `idcnoww/ModdedNFSMWXbox` repository's manual Build workflow can publish a launcher APK here as a separate GitHub Release. It uses the immutable tag format `launcher-v2026.29.12` and includes the APK SHA-256 in the release notes. The Android launcher checker scans only `launcher-` releases with an APK asset; data releases such as `data-v1.0.0` are not treated as app updates.
+
+To enable cross-repository publishing, configure the `UPDATES_REPO_TOKEN` Actions secret in the **private ModdedNFSMWXbox repository**. It must be a fine-grained or classic token with permission to create releases/upload assets in `idcnoww/ModdedNFSMWXbox-Updates`. Do not put this token in the APK, source files, or this public repository.
+
+If the secret is absent, the Build workflow keeps the APK as a workflow artifact and reports that public publishing was skipped. Existing `launcher-v*` releases are immutable; publishing an already-used tag fails rather than replacing its APK.
+
+Launcher APK releases and data-only releases share this repository but use separate tag namespaces and separate consumer logic. The data catalog publisher must continue to publish only data assets and must not overwrite launcher releases.
