@@ -53,10 +53,10 @@ jobs:
           import hashlib, json, os, pathlib, re
           path = pathlib.Path("catalog/catalog.json")
           catalog = json.loads(path.read_text(encoding="utf-8"))
-          version_re = re.compile(r"[0-9]+(\\.[0-9]+){0,3}")
+          version_re = re.compile(r"[0-9]+(\.[0-9]+){0,3}")
           if catalog.get("schema") != 2:
               raise SystemExit("Unsupported catalog schema.")
-          if not isinstance(catalog.get("catalogVersion"), str) or not version_re.fullmatch(os.environ["CATALOG_VERSION"]):
+          if not version_re.fullmatch(os.environ["CATALOG_VERSION"]):
               raise SystemExit("Invalid catalog version.")
           rows = catalog.get("components")
           if not isinstance(rows, list) or not rows or len(rows) > 128:
@@ -69,7 +69,7 @@ jobs:
           seen_ids, seen_assets = set(), set()
           for component in rows:
               cid = component.get("id")
-              if not isinstance(cid, str) or not re.fullmatch(r"[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+", cid):
+              if not isinstance(cid, str) or not re.fullmatch(r"[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+", cid):
                   raise SystemExit(f"Invalid component ID: {cid}")
               if not version_re.fullmatch(str(component.get("version", ""))):
                   raise SystemExit(f"Invalid component version for {cid}")
@@ -98,12 +98,18 @@ jobs:
                   if name in seen_assets:
                       raise SystemExit(f"Duplicate release asset: {name}")
                   seen_assets.add(name)
-                  if not rel or rel.startswith("/") or "\\" in rel or any(x in ("", ".", "..") for x in rel.split("/")):
+                  if not isinstance(rel, str) or len(rel) > 256 or not rel or rel.startswith("/") or "\\" in rel or any(x in ("", ".", "..") or ":" in x for x in rel.split("/")):
                       raise SystemExit(f"Unsafe target path: {rel}")
                   expected_hash = item.get("sha256", "")
                   expected_size = item.get("size")
-                  if not isinstance(expected_size, int) or expected_size < 0:
+                  if isinstance(expected_size, bool) or not isinstance(expected_size, int) or expected_size < 0 or expected_size > 64 * 1024 * 1024:
                       raise SystemExit(f"Invalid size for {name}")
+                  component_total += expected_size
+                  if component_total > 256 * 1024 * 1024:
+                      raise SystemExit(f"Component payload too large: {cid}")
+                  if rel in seen_paths:
+                      raise SystemExit(f"Duplicate payload path for {cid}: {rel}")
+                  seen_paths.add(rel)
                   if not re.fullmatch(r"[0-9a-f]{64}", expected_hash):
                       raise SystemExit(f"Invalid SHA-256 for {name}")
                   source = pathlib.Path("packages/release-assets") / name
