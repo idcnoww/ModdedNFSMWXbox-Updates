@@ -7,18 +7,18 @@ The app pins the Ed25519 public key with key ID `xuen-update-2026`. The matching
 1. Prepare data-only payload files. Do not include APKs, DEX/JAR code, native libraries, scripts that execute code, credentials, proprietary tools, or game assets without distribution rights.
 2. Create a GitHub Release in this repository and upload every asset referenced by the catalog. The app resolves asset names from the latest release, so each new latest release must retain the complete set of assets referenced by the current catalog, not just newly changed files.
 3. Prepare the catalog JSON. Every component must have a supported ID/kind/target, semantic version, safe relative file paths, exact byte sizes, and SHA-256 digests.
-4. Produce the canonical signing payload by removing the top-level `signature` property, sorting every object key lexicographically, preserving array order, and emitting compact UTF-8 JSON without insignificant whitespace.
-5. Sign the canonical bytes offline:
+4. Ensure the catalog has a signature block with `algorithm: "Ed25519"`, `keyId: "xuen-update-2026"`, and an empty or previous `value`.
+5. Sign and verify offline with the included helper:
 
    ```sh
-   openssl pkeyutl -sign -inkey xuen-update-private.pem -rawin \
-     -in catalog-payload.json -out catalog.sig
-   base64 -w0 catalog.sig
+   python tools/sign_catalog.py catalog/catalog.json \
+     --key /path/to/xuen-update-private.pem \
+     --public-key /path/to/xuen-update-public.pem
    ```
 
-6. Put the Base64 output in `signature.value`, with `algorithm: "Ed25519"` and `keyId: "xuen-update-2026"`.
-7. Verify the signature with the matching public key before publishing.
-8. Commit the signed `catalog/catalog.json` only after all referenced release assets exist and have been checked.
+   The helper removes the signature block from the signing payload, sorts object keys, preserves array order, emits compact UTF-8 JSON, signs with OpenSSL, and writes the Base64 signature into the catalog.
+6. Verify the updated catalog and payload hashes before publishing.
+7. Commit the signed `catalog/catalog.json` only after all referenced release assets exist and have been checked.
 
 ## Important operational rules
 
