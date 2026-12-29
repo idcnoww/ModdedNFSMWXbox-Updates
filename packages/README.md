@@ -1,5 +1,5 @@
-# Packages
+# Packages directory
 
-Versioned, data-only update packages will be stored here after the app's signature verification, payload validation, and transactional installer are complete.
+Reserved for future package metadata. The current Android Update Center downloads payload files from assets attached to the latest GitHub Release; it does not fetch payloads from this directory.
 
-No packages are published yet. Do not upload executable code, APKs, native libraries, credentials, proprietary tools, or copyrighted game assets without distribution rights.
+Do not place APKs, native libraries, executable code, credentials, proprietary tools, or copyrighted game assets here without the necessary rights.
