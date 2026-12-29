@@ -74,6 +74,7 @@ jobs:
           openssl pkeyutl -sign -rawin -inkey "$RUNNER_TEMP/update-private.pem" \
             -in "$RUNNER_TEMP/catalog-unsigned.json" -out "$RUNNER_TEMP/catalog-signature.bin"
           SIGNATURE="$(base64 -w0 "$RUNNER_TEMP/catalog-signature.bin")"
+          export SIGNATURE
 
           python3 - <<'PY'
           import json, os
@@ -85,8 +86,6 @@ jobs:
               json.dump(catalog, f, ensure_ascii=False, indent=2)
               f.write("\n")
           PY
-        env:
-          SIGNATURE: ${{ env.SIGNATURE }}
 
       - name: Commit signed catalog
         run: |
