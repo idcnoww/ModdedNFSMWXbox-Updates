@@ -1,10 +1,10 @@
 {
   "schema": 2,
-  "catalogVersion": "1.0.0",
+  "catalogVersion": "2026.29.12",
   "components": [],
   "signature": {
     "algorithm": "Ed25519",
     "keyId": "xuen-update-2026",
-    "value": "Iy1H9kFV0ow/S6yM6AdEVrGcDrs1RQSl1Ubs9rMmERPhuLFcwEE3Ri/SIAkwkPyUtwmTlg8YfoHSYtWTzOn6Dg=="
+    "value": "a6b0bnICXWc3vlG0zcqgmFZUZP9+pKZG+apo02woL2YAUlozbCzjctWUh6uZdJSa/treA9/kfm6sRMQH9Ro4Bw=="
   }
 }
